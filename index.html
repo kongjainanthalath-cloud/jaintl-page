@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Profile with Liquid Glass Navbar & Modals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* -----------------------------------------------------------
+           1. CSS Variables & Reset
+        ----------------------------------------------------------- */
+        :root {
+            --bg-color-top: #1b2735;
+            --bg-color-bottom: #090a0f;
+            --star-color: #5f91ff;
+            --star-shadow: #699bff;
+            
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            
+            --text-color: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            
+            --active-btn-bg: #ffffff;
+            --active-btn-text: #111111;
+            --active-glow: rgba(255, 255, 255, 0.35);
+            --icon-color: #ffffff;
+        }
+
+        [data-theme="light"] {
+            --bg-color-top: #e0f2fe;
+            --bg-color-bottom: #f0f9ff;
+            --star-color: #38bdf8;
+            --star-shadow: #7dd3fc;
+            
+            --glass-bg: rgba(255, 255, 255, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: rgba(0, 0, 0, 0.05);
+            
+            --text-color: #1e293b;
+            --text-secondary: #64748b;
+            
+            --active-btn-bg: #0f172a;
+            --active-btn-text: #ffffff;
+            --active-glow: rgba(15, 23, 42, 0.25);
+            --icon-color: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background 0.5s ease;
+        }
+
+        /* -----------------------------------------------------------
+           2. พื้นหลังดาวตก
+        ----------------------------------------------------------- */
+        .night-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, var(--bg-color-top) 0%, var(--bg-color-bottom) 100%);
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .stars-container {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            top: -25%;
+            left: -25%;
+            transform: rotateZ(45deg);
+        }
+
+        .shooting_star {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            height: 2px;
+            background: linear-gradient(-45deg, var(--star-color), rgba(0, 0, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px var(--star-shadow));
+            animation: 
+                tail 3000ms ease-in-out infinite,
+                shooting 3000ms ease-in-out infinite;
+            opacity: 0;
+        }
+
+        .shooting_star::before,
+        .shooting_star::after {
+            content: '';
+            position: absolute;
+            top: calc(50% - 1px);
+            right: 0;
+            height: 2px;
+            background: linear-gradient(-45deg, rgba(0, 0, 255, 0), var(--star-color), rgba(0, 0, 255, 0));
+            border-radius: 100%;
+            transform: translateX(50%) rotateZ(45deg);
+            animation: shining 3000ms ease-in-out infinite;
+        }
+        
+        .shooting_star::after {
+            transform: translateX(50%) rotateZ(-45deg);
+        }
+
+        .shooting_star:nth-child(1) { top: calc(50% - 200px); left: calc(50% - 300px); animation-delay: 0ms; }
+        .shooting_star:nth-child(1)::before, .shooting_star:nth-child(1)::after { animation-delay: 0ms; }
+        .shooting_star:nth-child(2) { top: calc(50% - -50px); left: calc(50% - 190px); animation-delay: 150ms; }
+        .shooting_star:nth-child(2)::before, .shooting_star:nth-child(2)::after { animation-delay: 150ms; }
+        .shooting_star:nth-child(3) { top: calc(50% - -90px); left: calc(50% - 200px); animation-delay: 1600ms; }
+        .shooting_star:nth-child(3)::before, .shooting_star:nth-child(3)::after { animation-delay: 1600ms; }
+        .shooting_star:nth-child(4) { top: calc(50% - 50px); left: calc(50% - 250px); animation-delay: 4700ms; }
+        .shooting_star:nth-child(4)::before, .shooting_star:nth-child(4)::after { animation-delay: 4700ms; }
+        .shooting_star:nth-child(5) { top: calc(50% - -190px); left: calc(50% - 200px); animation-delay: 2100ms; }
+        .shooting_star:nth-child(5)::before, .shooting_star:nth-child(5)::after { animation-delay: 2100ms; }
+
+        @keyframes tail {
+            0% { width: 0; opacity: 0; }
+            10% { opacity: 1; }
+            30% { width: 100px; opacity: 1; }
+            100% { width: 0; opacity: 0; }
+        }
+
+        @keyframes shining {
+            0% { width: 0; }
+            50% { width: 30px; }
+            100% { width: 0; }
+        }
+
+        @keyframes shooting {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(300px); }
+        }
+
+        /* -----------------------------------------------------------
+           3. การ์ดโปรไฟล์ไบโอ
+        ----------------------------------------------------------- */
+        .profile-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 90%;
+            max-width: 380px;
+            padding: 30px 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px var(--glass-shadow);
+            margin-bottom: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .profile-img-wrapper {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--star-color), transparent);
+            margin-bottom: 16px;
+            box-shadow: 0 0 15px rgba(95, 145, 255, 0.3);
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+        }
+
+        .profile-name {
+            color: var(--text-color);
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .profile-title {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        .bio-box {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: var(--text-color);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .bio-links {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bio-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .bio-link-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* -----------------------------------------------------------
+           4. แถบเมนูด้านล่าง (Ultra Smooth Liquid Glass)
+        ----------------------------------------------------------- */
+        .navbar-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .glass-navbar {
+            position: relative;
+            display: flex;
+            gap: 6px;
+            padding: 5px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px var(--glass-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .nav-pill {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            height: calc(100% - 10px);
+            background: var(--active-btn-bg);
+            border-radius: 20px;
+            z-index: 0;
+            box-shadow: 0 4px 18px var(--active-glow);
+            transition: 
+                left 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+                width 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.32s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-origin: center;
+        }
+
+        .nav-btn {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.3s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0.75;
+            user-select: none;
+        }
+
+        .nav-btn i {
+            font-size: 12px;
+            color: var(--icon-color);
+            transition: color 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .nav-btn:hover {
+            opacity: 1;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.92);
+        }
+
+        .nav-btn.active {
+            color: var(--active-btn-text);
+            opacity: 1;
+        }
+
+        .nav-btn.active i {
+            color: var(--active-btn-text);
+            transform: translateY(-1px) scale(1.1);
+        }
+
+        .theme-toggle {
+            padding: 7px 10px;
+        }
+        
+        .theme-toggle i {
+            font-size: 13px;
+        }
+
+        /* -----------------------------------------------------------
+           5. Modal Popup (ใช้ร่วมกันทั้ง Call และ List)
+        ----------------------------------------------------------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            position: relative;
+            width: 90%;
+            max-width: 340px;
+            padding: 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px var(--glass-shadow);
+            text-align: center;
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            opacity: 1;
+        }
+
+        .modal-title {
+            color: var(--text-color);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .modal-subtitle {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .contact-block {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .contact-block.messenger {
+            background: linear-gradient(135deg, #00B2FF, #006AFF);
+            box-shadow: 0 4px 15px rgba(0, 106, 255, 0.3);
+        }
+
+        .contact-block.whatsapp {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+
+        .contact-block:hover {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .contact-block i {
+            font-size: 18px;
+        }
+
+        /* กล่องสำหรับเขียนคำอธิบายใน List Modal */
+        .description-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 16px;
+            color: var(--text-color);
+            font-size: 13px;
+            line-height: 1.6;
+            text-align: left;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- พื้นหลังดาวตก -->
+    <div class="night-background">
+        <div class="stars-container">
+            <div class="shooting_star"></div>
+            <div class="shooting_star"></div>
+            <div class="shooting_star"></div>
+            <div class="shooting_star"></div>
+            <div class="shooting_star"></div>
+        </div>
+    </div>
+
+    <!-- บล็อกการ์ดโปรไฟล์ -->
+    <div class="profile-container">
+        <div class="profile-img-wrapper">
+            <img src="https://i.imgur.com/ivr2qHj.png" alt="Profile Picture" class="profile-img" referrerpolicy="no-referrer">
+        </div>
+        <h1 class="profile-name">Jai Ntl</h1>
+        <p class="profile-title">UI/UX Designer & Developer</p>
+        <div class="bio-box">
+            ✨ Hello I am Jai or RKK I am a normal person but I’m not a normal man 🙃
+        </div>
+        <div class="bio-links">
+            <a href="https://www.tiktok.com/@jai.ntl" target="_blank" class="bio-link-btn">
+                <i class="fab fa-tiktok"></i> Follow TikTok
+            </a>
+            <a href="https://www.instagram.com/jai.ntl?igsh=MXZ6dzBxb29yZ2pwdg%3D%3D&igsi=MXZ6dzBxb29yZ2pwdg%3D%3D&utm_source=qr" class="bio-link-btn">
+                <i class="fab fa-instagram"></i> Follow Instagram
+            </a>
+        </div>
+    </div>
+
+    <!-- แถบเมนู Ultra Smooth Liquid Glass Navbar -->
+    <div class="navbar-container">
+        <nav class="glass-navbar">
+            <div class="nav-pill" id="nav-pill"></div>
+            
+            <a href="#" class="nav-btn active"><i class="fas fa-home"></i> Home</a>
+            <a href="#" class="nav-btn" id="call-btn"><i class="fas fa-phone"></i> Call</a>
+            <!-- ใส่ ID list-btn สำหรับดึงเปิด Pop-up List -->
+            <a href="#" class="nav-btn" id="list-btn"><i class="fas fa-list"></i> List</a>
+            
+            <button class="nav-btn theme-toggle" id="theme-btn">
+                <i class="fas fa-sun" id="theme-icon"></i>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 1. หน้าต่าง Pop-up สำหรับปุ่ม Call -->
+    <div class="modal-overlay" id="contact-modal">
+        <div class="modal-card">
+            <button class="modal-close-btn" class="close-modal">&times;</button>
+            <h2 class="modal-title">Contact Me</h2>
+            <p class="modal-subtitle">Choose your preferred channel</p>
+            
+            <div class="modal-options">
+                <a href="https://m.me/@jai.ntll" target="_blank" class="contact-block messenger">
+                    <i class="fab fa-facebook-messenger"></i>
+                    <span>Messenger</span>
+                </a>
+                <a href="https://wa.me/8562078268304" target="_blank" class="contact-block whatsapp">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. หน้าต่าง Pop-up สำหรับปุ่ม List (ไม่มีบล็อกปุ่ม เน้นคำอธิบาย) -->
+    <div class="modal-overlay" id="list-modal">
+        <div class="modal-card">
+            <button class="modal-close-btn" class="close-modal">&times;</button>
+            <h2 class="modal-title">About My Services</h2>
+            <p class="modal-subtitle">Information & Details</p>
+            
+            <!-- ช่องสำหรับเขียนข้อความคำอธิบาย -->
+            <div class="description-box">
+                <p>📌 <strong>บริการที่รับทำ:</strong></p>
+                <p>• ออกแบบและพัฒนาเว็บไซต์ (Web Development)</p>
+                <p>• ออกแบบ UI/UX หน้าตาแอปพลิเคชัน</p>
+                <p>• สร้างเว็บไบโอส่วนตัวด้วย Glassmorphism</p>
+                <br>
+                <p>💡 สามารถสอบถามรายละเอียดเพิ่มเติมได้ผ่านปุ่ม Call ด้านล่างเลยครับ!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const navButtons = document.querySelectorAll('.nav-btn:not(.theme-toggle)');
+        const pill = document.getElementById('nav-pill');
+        let currentBtn = document.querySelector('.nav-btn.active');
+
+        function updatePill(btn) {
+            if (!btn) return;
+
+            const oldLeft = parseFloat(pill.style.left) || btn.offsetLeft;
+            const newLeft = btn.offsetLeft;
+            const distance = newLeft - oldLeft;
+
+            if (Math.abs(distance) > 5) {
+                const scaleX = 1 + Math.min(Math.abs(distance) / 400, 0.25);
+                const scaleY = 1 - Math.min(Math.abs(distance) / 600, 0.15);
+                
+                pill.style.transform = `scaleX(${scaleX}) scaleY(${scaleY})`;
+
+                setTimeout(() => {
+                    pill.style.transform = 'scaleX(1) scaleY(1)';
+                }, 220);
+            }
+
+            pill.style.width = btn.offsetWidth + 'px';
+            pill.style.left = newLeft + 'px';
+            currentBtn = btn;
+        }
+
+        if (currentBtn) updatePill(currentBtn);
+
+        navButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector('.nav-btn.active')?.classList.remove('active');
+                this.classList.add('active');
+                updatePill(this);
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            if (currentBtn) updatePill(currentBtn);
+        });
+
+        // -----------------------------------------------------------
+        // ระบบจัดการ Modal Popups (Call & List)
+        // -----------------------------------------------------------
+        const callBtn = document.getElementById('call-btn');
+        const listBtn = document.getElementById('list-btn');
+        
+        const contactModal = document.getElementById('contact-modal');
+        const listModal = document.getElementById('list-modal');
+
+        // เปิด Call Modal
+        callBtn.addEventListener('click', () => {
+            contactModal.classList.add('active');
+        });
+
+        // เปิด List Modal
+        listBtn.addEventListener('click', () => {
+            listModal.classList.add('active');
+        });
+
+        // ปุ่มปิด [X] ของทุก Modal
+        document.querySelectorAll('.modal-close-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                contactModal.classList.remove('active');
+                listModal.classList.remove('active');
+            });
+        });
+
+        // ปิด Modal เมื่อคลิกพื้นที่ภายนอก
+        window.addEventListener('click', (e) => {
+            if (e.target === contactModal) contactModal.classList.remove('active');
+            if (e.target === listModal) listModal.classList.remove('active');
+        });
+
+        // ระบบเปลี่ยนธีม
+        const themeBtn = document.getElementById('theme-btn');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                htmlElement.setAttribute('data-theme', 'light');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            } else {
+                htmlElement.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+            
+            setTimeout(() => {
+                const active = document.querySelector(".nav-btn.active");
+                if (active) updatePill(active);
+            }, 100);
+        });
+    </script>
+</body>
+</html>
